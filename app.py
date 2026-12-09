@@ -724,18 +724,23 @@ def create_app(config_dict: Dict = None) -> Flask:
 
 # === メイン実行部 ===
 if __name__ == '__main__':
+    # デバッグモードは .env か環境変数で FLASK_DEBUG=1（または True）としたときだけ有効にする．
+    # デバッグモードのまま外部からつながる状態にすると，サーバー上でコードを実行される恐れがある
+    debug = os.getenv('FLASK_DEBUG', '').strip().lower() in ('1', 'true', 'yes', 'on')
+
     # 開発用設定
     config = {
-        'DEBUG': True,
+        'DEBUG': debug,
         'QUESTIONS_PER_SESSION': 5  # デバッグ用に少なく設定
     }
-    
+
     # アプリケーションの作成と実行
     vocab_app = VocabularyLearningApp(config)
-    
+
     print("=== Vocabulary Learning System ===")
     print("Starting Flask application...")
     print("Access: http://127.0.0.1:5000")
+    print(f"Debug mode: {'ON (local use only)' if debug else 'OFF'}")
     print("Ctrl+C to stop")
-    
-    vocab_app.run(debug=True)
+
+    vocab_app.run(debug=debug)
