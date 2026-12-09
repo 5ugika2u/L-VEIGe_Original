@@ -175,10 +175,12 @@ ln -s ~/datasets/coco2017/train2017 static/images3
 ### 6) Run the app
 
 ```bash
-python -m flask --app app run --host 0.0.0.0 --port 5000
+python -m flask --app app run --host 127.0.0.1 --port 5000
 # or
 # python app.py
 ```
+
+> Keep `--host 127.0.0.1` so that only this computer can reach the app. `--host 0.0.0.0` opens it to the whole network. Debug mode is off by default; turn it on with `FLASK_DEBUG=1` only for local development, never on a server that others can reach.
 
 Open: [http://127.0.0.1:5000](http://127.0.0.1:5000)
 

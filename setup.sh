@@ -73,7 +73,7 @@ if [ ! -f ".env" ]; then
     echo "FLASK_SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(32))')" > .env
     echo "OPENAI_API_KEY=your_openai_api_key_here" >> .env
     echo "DATABASE_PATH=vocabulary_learning.db" >> .env
-    echo "FLASK_DEBUG=True" >> .env
+    echo "FLASK_DEBUG=False" >> .env
     echo "FLASK_ENV=development" >> .env
     echo "QUESTIONS_PER_SESSION=10" >> .env
     echo "✓ Created .env file"
