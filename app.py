@@ -4,8 +4,14 @@ from flask import Flask, render_template, request, session, redirect, url_for, j
 import logging
 import os
 import random
+import secrets
 from typing import Dict, List, Optional
 from datetime import datetime
+
+from dotenv import load_dotenv
+
+# .env をアプリの設定より先に読み込む（FLASK_SECRET_KEY などを確実に反映するため）
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
 
 # 自作モジュールのインポート
 from database.db_manager import DatabaseManager
@@ -45,14 +51,24 @@ class VocabularyLearningApp:
         self.app = Flask(__name__, 
                         static_folder=self.config.get('STATIC_FOLDER', 'static'),
                         static_url_path='/static')
-        self.app.secret_key = os.getenv('FLASK_SECRET_KEY', 'vocabulary-learning-secret-key-2024')
-        
+
         # ログ設定
         logging.basicConfig(
             level=logging.INFO,
             format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
         )
         self.logger = logging.getLogger(__name__)
+
+        # 秘密鍵：.env または環境変数の FLASK_SECRET_KEY を使う．
+        # 無い場合は起動ごとに乱数で作る（固定の値は使わない．再起動するとログイン状態は切れる）
+        secret_key = os.getenv('FLASK_SECRET_KEY')
+        if not secret_key:
+            secret_key = secrets.token_hex(32)
+            self.logger.warning(
+                "FLASK_SECRET_KEY is not set. A random key was generated for this run; "
+                "sessions will not survive a restart. Set FLASK_SECRET_KEY in .env."
+            )
+        self.app.secret_key = secret_key
         
         # コンポーネントの初期化
         self._initialize_components()
